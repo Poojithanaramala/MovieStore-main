@@ -91,20 +91,12 @@ userSchema.methods.toJSON = function() {
 
 userSchema.methods.generateAuthToken = async function() {
   const user = this;
-  
-  // Use environment variable or fallback
-  const JWT_SECRET = process.env.JWT_SECRET || 'mySecret';
-  
-  const token = jwt.sign(
-    { _id: user._id.toString() }, 
-    JWT_SECRET,
-    { expiresIn: '7d' } // Token expires in 7 days
-  );
-  
+  const token = jwt.sign({ _id: user._id.toString() }, 'mySecret');
   user.tokens = user.tokens.concat({ token });
   await user.save();
   return token;
 };
+
 userSchema.statics.findByCredentials = async (username, password) => {
   const user = await User.findOne({ username });
   if (!user) throw new Error('Unable to login');
